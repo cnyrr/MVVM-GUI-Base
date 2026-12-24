@@ -14,7 +14,6 @@
         Foreground="{DynamicResource Brush.Content.Primary}"
         UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display"
-        TextOptions.TextRenderingMode="ClearType"
-        >
+        TextOptions.TextRenderingMode="ClearType">
     <!-- The shell sets the content. Do not add any here. -->
 </Window>

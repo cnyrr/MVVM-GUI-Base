@@ -55,7 +55,7 @@
 
             <WrapPanel HorizontalAlignment="Left">
                 <Button Command="{Binding ShowShortCommand}" Content="Short (~2s)"   Padding="16,8" Margin="0,0,8,8" />
-                <Button Command="{Binding ShowLongCommand}"  Content="Long  (~6s)"   Padding="16,8" Margin="0,0,8,8" />
+                <Button Command="{Binding ShowLongCommand}"  Content="Long (~6s)"    Padding="16,8" Margin="0,0,8,8" />
             </WrapPanel>
 
             <!-- Batch row -->

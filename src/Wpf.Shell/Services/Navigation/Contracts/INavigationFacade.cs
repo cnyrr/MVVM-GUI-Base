@@ -4,23 +4,21 @@ using System.ComponentModel;
 namespace Wpf.Shell.Services.Navigation.Contracts
 {
     /// <summary>
-    /// The public navigation API consumed by ViewModels.
-    /// 
+    /// The public navigation API for ViewModels.
+    ///
     /// Translates navigation requests into operations on the underlying navigation primitive,
     /// applying the recover-vs-branch policy uniformly: if the next forward frame matches the
-    /// requested ViewModel type, the shell
-    /// goes forward and recovers the existing frame; otherwise it pushes a new frame and discards
-    /// any preserved future.
-    /// 
+    /// requested ViewModel type, the shell goes forward and recovers the existing frame; otherwise
+    /// it pushes a new frame and discards any preserved future.
+    ///
     /// Provides direct back/forward/tab-switch operations for explicit user navigation, plus a
     /// batching mechanism for compound transitions that should appear as a single visual change.
-    /// 
+    ///
     /// Tabs are registered declaratively via
-    /// <see cref="Wpf.Shell.ShellBuilder.AddTab{TRoot, TView}"/>; root
-    /// ViewModels are constructed eagerly at app startup and exposed via <see cref="Tabs"/>.
-    /// The first <see cref="SwitchTabAsync"/> call activates the initial tab — there is no
-    /// separate initialization step on this surface.
-    /// 
+    /// <see cref="Wpf.Shell.ShellBuilder.AddTab{TRoot, TView}"/>; root ViewModels are constructed
+    /// when the shell is built and exposed via <see cref="Tabs"/>. The shell activates the initial
+    /// tab at startup.
+    ///
     /// All methods assume they are called on the WPF UI thread. Background callers must marshal
     /// to the dispatcher before invoking.
     /// </summary>
@@ -41,8 +39,8 @@ namespace Wpf.Shell.Services.Navigation.Contracts
         IRootViewModel? ActiveTab { get; }
 
         /// <summary>
-        /// All registered tabs, in registration order. Set once at construction; never changes.
-        /// Bound by the sidebar's <c>ItemsControl</c>.
+        /// All registered tabs, in registration order. Fixed once the shell is built.
+        /// The sidebar builds its tab list from this.
         /// </summary>
         IEnumerable<IRootViewModel> Tabs { get; }
 
@@ -62,7 +60,7 @@ namespace Wpf.Shell.Services.Navigation.Contracts
 
         /// <summary>
         /// Navigates to <typeparamref name="TViewModel"/> within the active tab.
-        /// 
+        ///
         /// The shell inspects the active tab's history to decide between recovery and branching:
         /// <list type="bullet">
         ///   <item>If the next forward frame's ViewModel is of the requested type, the shell
@@ -86,28 +84,25 @@ namespace Wpf.Shell.Services.Navigation.Contracts
 
         /// <summary>
         /// Switches the active tab to the one whose root is <paramref name="root"/>.
-        /// 
+        ///
         /// The leaving tab's history is preserved; switching back later restores its current
         /// position. No-op if <paramref name="root"/> is already the active tab. Throws if
         /// <paramref name="root"/> is not a registered tab root.
-        /// 
-        /// At app startup, the first call to this method also serves as the initial tab
-        /// activation — there is no leaving phase to skip because no tab is active yet.
         /// </summary>
         Task SwitchTabAsync(IRootViewModel root);
 
         // ===== Batching =====
 
         /// <summary>
-        /// Suppresses <see cref="CurrentViewModel"/> change notifications until the returned scope
-        /// is disposed. Useful for compound navigation sequences (deep-link handling, session
+        /// Suppresses all change notifications from this facade until the returned scope is
+        /// disposed, then raises each changed property once. Useful for compound navigation sequences (deep-link handling, session
         /// restore, multi-step programmatic navigation) where the View should render only the
         /// final state, not each intermediate one.
-        /// 
+        ///
         /// Lifecycle hooks fire normally during the batch. History mutations apply normally.
         /// ViewModels pushed during the batch are real frames in the history and will be
-        /// recoverable via Back/Forward as usual. Only the View binding update is deferred.
-        /// 
+        /// recoverable via Back/Forward as usual. Only the notifications are deferred.
+        ///
         /// Nested batches are supported; the View updates only when the outermost scope disposes.
         /// </summary>
         IDisposable BeginBatch();

@@ -38,8 +38,8 @@
 
         <!--
             Tab list. ItemsControl over SidebarViewModel.Tabs (each item is a TabItemViewModel).
-            Per-instance Style.Button.SidebarTab inherits from the named style and adds
-            selected-state setters when DataTrigger on IsActive fires.
+            Each button's style extends Style.Button.SidebarTab with the selected state,
+            driven by IsActive.
         -->
         <ItemsControl ItemsSource="{Binding Tabs}"
                       Margin="8">

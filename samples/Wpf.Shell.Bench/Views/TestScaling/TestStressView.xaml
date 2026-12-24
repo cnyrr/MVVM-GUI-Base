@@ -18,8 +18,8 @@
           * Button bar       — many buttons wrapping.
         Everything sits in a vertical ScrollViewer so portrait / 800x480 can scroll rather than clip.
 
-        Column pixel widths in the table are literals: this is a diagnostic view, intentionally
-        exempt from the token discipline that product views follow.
+        Column pixel widths in the table are literals: this is a test page, so
+        they are not shared as resource keys.
     -->
 
     <ScrollViewer VerticalScrollBarVisibility="Auto"

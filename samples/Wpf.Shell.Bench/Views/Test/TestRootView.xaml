@@ -29,13 +29,12 @@
                        FontFamily="{DynamicResource FontFamily.Default}"
                        FontSize="{DynamicResource FontSize.BodyLarge}"
                        Foreground="{DynamicResource Brush.Content.Secondary}" />
-            
+
             <Button Command="{Binding GoForwardToTest1Command}"
                     Content="Forward to Test 1"
                     HorizontalAlignment="Center"
                     Padding="16,8"
                     Margin="0,32,0,0" />
-            
 
         </StackPanel>
     </Grid>

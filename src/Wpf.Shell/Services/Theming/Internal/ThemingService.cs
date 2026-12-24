@@ -30,23 +30,30 @@ namespace Wpf.Shell.Services.Theming.Internal
             var next = new ResourceDictionary { Source = UriFor(theme) };
             var merged = Application.Current.Resources.MergedDictionaries;
 
-            if (_activeThemeDictionary is not null)
-            {
-                var index = merged.IndexOf(_activeThemeDictionary);
-                if (index >= 0)
-                    merged[index] = next;
-                else
-                    merged.Add(next);
-            }
+            var index = _activeThemeDictionary is null
+                ? -1
+                : merged.IndexOf(_activeThemeDictionary);
+
+            if (index >= 0)
+                merged[index] = next;
             else
-            {
-                merged.Add(next);
-            }
+                merged.Insert(IndexAfterShellResources(merged), next);
 
             _activeThemeDictionary = next;
             Current = theme;
 
             Changed?.Invoke(this, theme);
+        }
+
+        private static int IndexAfterShellResources(IList<ResourceDictionary> merged)
+        {
+            for (var i = 0; i < merged.Count; i++)
+            {
+                if (merged[i].Source == ShellApplication.ResourcesUri)
+                    return i + 1;
+            }
+
+            return 0;
         }
 
         private static Uri UriFor(Theme theme) => theme switch

@@ -4,7 +4,7 @@
     /// Contract identifying a ViewModel that serves as the root of a tab.
     ///
     /// Root ViewModels are singletons in the DI container — they live for the application's
-    /// lifetime and preserve state across navigation context switches. They cannot be popped from
+    /// lifetime and preserve state across tab switches. They cannot be popped from
     /// the navigation history.
     ///
     /// Implementing this interface is the compile-time gate for tab registration:
@@ -15,8 +15,8 @@
     public interface IRootViewModel
     {
         /// <summary>
-        /// Stable display label shown in the sidebar. Read once by the navigation service when
-        /// building the tab list — roots set this in their constructor and do not change it.
+        /// Display label shown in the sidebar. The sidebar does not watch for changes, so the
+        /// value must stay the same for the application's lifetime.
         /// </summary>
         string TabLabel { get; }
     }

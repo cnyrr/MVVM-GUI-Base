@@ -3,7 +3,7 @@
 
     <!--
         Dark theme. Overrides every Brush.* key declared in Light.xaml.
-        Palette: deep neutral (not pure black), warm-leaning grey-blue surfaces,
+        Palette: deep neutral (not pure black), blue-grey surfaces,
         accent family shifted lighter for contrast on dark backgrounds.
         Inspiration: GitHub dark.
     -->

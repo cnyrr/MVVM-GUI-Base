@@ -8,7 +8,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
 {
     /// <summary>
     /// Default implementation of <see cref="INavigationFacade"/>.
-    /// 
+    ///
     /// Wraps the internal <see cref="INavigationService"/> and adds two responsibilities:
     /// <list type="bullet">
     ///   <item>Recover-vs-branch policy: inspects the active tab's next forward frame and
@@ -85,8 +85,8 @@ namespace Wpf.Shell.Services.Navigation.Internal
             if (_batchDepth > 0)
                 return;
 
-            // Outermost batch closed. Fire each suppressed property change exactly once,
-            // in deterministic order, then clear.
+            // Outermost batch closed. Clear the set, then raise each suppressed
+            // property change once.
             var suppressed = _suppressedProperties.ToArray();
             _suppressedProperties.Clear();
 

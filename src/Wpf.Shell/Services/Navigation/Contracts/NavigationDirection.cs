@@ -2,19 +2,19 @@
 {
     /// <summary>
     /// Identifies why a ViewModel is being navigated away from or toward.
-    /// 
+    ///
     /// Used in <c>OnNavigatedFromAsync</c> to inform the leaving ViewModel about the cause of its
     /// departure, and in <see cref="NavigationContext"/> to inform the arriving ViewModel about how
     /// it became current.
-    /// 
+    ///
     /// Three of these values mean "the VM stays alive" (Forward, Backward, TabSwitch). One means
     /// "the VM is being destroyed" (Discarded).
     /// </summary>
     public enum NavigationDirection
     {
         /// <summary>
-        /// A new frame is being pushed above the current one.
-        /// The current VM stays alive in the history; the user can return to it via Back.
+        /// The user moved forward, to a new frame or to a preserved one.
+        /// The leaving VM stays alive in the history; the user can return to it via Back.
         /// </summary>
         Forward,
 
@@ -31,8 +31,8 @@
         TabSwitch,
 
         /// <summary>
-        /// The VM is being destroyed because the user branched from a non-tip position.
-        /// All future frames beyond the branch point are discarded; their resources should be released.
+        /// The VM is being destroyed: the user branched from an earlier position, or the VM threw on
+        /// its first arrival. It should release its resources.
         /// </summary>
         Discarded
     }

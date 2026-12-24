@@ -22,6 +22,6 @@ namespace Wpf.Shell.Bench.ViewModels.Test
 
         [RelayCommand]
         private Task GoForwardToTest1Async() =>
-        _nav.NavigateAsync<Test1ViewModel>();
+            _nav.NavigateAsync<Test1ViewModel>();
     }
 }

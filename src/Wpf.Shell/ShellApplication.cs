@@ -10,7 +10,7 @@ namespace Wpf.Shell
 {
     public sealed class ShellApplication : IAsyncDisposable
     {
-        private static readonly Uri ResourcesUri =
+        internal static readonly Uri ResourcesUri =
             new("pack://application:,,,/Wpf.Shell;component/Wpf.Shell.xaml");
 
         private readonly IHost _host;
@@ -111,10 +111,10 @@ namespace Wpf.Shell
                 return;
             _disposed = true;
 
-            await _host.StopAsync();
+            await _host.StopAsync().ConfigureAwait(false);
 
             if (_host is IAsyncDisposable asyncDisposable)
-                await asyncDisposable.DisposeAsync();
+                await asyncDisposable.DisposeAsync().ConfigureAwait(false);
             else
                 _host.Dispose();
         }

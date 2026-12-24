@@ -1,5 +1,6 @@
 ﻿using CommunityToolkit.Mvvm.ComponentModel;
 using System.Diagnostics;
+using System.Reflection;
 using System.Windows;
 using Wpf.Shell.Services.Navigation.Contracts;
 
@@ -7,13 +8,13 @@ namespace Wpf.Shell.Services.Navigation.Internal
 {
     /// <summary>
     /// Default implementation of <see cref="INavigationService"/>.
-    /// 
+    ///
     /// Owns one <see cref="TabHistory"/> per registered tab, keyed by the root ViewModel's
-    /// concrete <see cref="Type"/>. Tabs are constructed eagerly at service construction: each
-    /// <see cref="TabRegistration"/> in DI is resolved via <see cref="IViewModelFactory"/> and
-    /// stored as a root frame in its own history. The first <see cref="SwitchTabAsync"/> call
+    /// concrete <see cref="Type"/>. Tabs are constructed in <see cref="InitializeTabs"/>: each
+    /// <see cref="TabRegistration"/> is resolved via <see cref="IViewModelFactory"/> and stored as
+    /// the root frame of its own history. The first <see cref="SwitchTabAsync"/> call
     /// activates one of those existing tabs; subsequent calls switch between them.
-    /// 
+    ///
     /// Active tab is identified by <see cref="ActiveTab"/>; the current view is the frame at the
     /// active tab's current index. Property change notifications are raised through
     /// <see cref="ObservableObject"/>.
@@ -44,8 +45,8 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
             // One pass in list order; resolve each root via the factory and wrap it in a
             // TabHistory. The factory is the single seam to DI — direct IServiceProvider access is
-            // forbidden in navigation. Roots are singletons, so the factory returns
-            // the canonical instances.
+            // forbidden in navigation. Roots are singletons, so the factory returns the
+            // canonical instances.
             //
             // Tab order comes from the builder's list, not from container enumeration. The
             // duplicate check below is a backstop; ShellBuilder.AddTab already rejects duplicates
@@ -57,10 +58,11 @@ namespace Wpf.Shell.Services.Navigation.Internal
                         $"Tab {registration.RootViewModelType.Name} is registered more than once.");
 
                 // Root types are only known at runtime, so the generic factory is invoked reflectively.
-                var rootObservable = (ObservableObject)_factory.GetType()
+                // DoNotWrapExceptions lets a failing root constructor surface as itself.
+                var rootObservable = (ObservableObject)typeof(IViewModelFactory)
                     .GetMethod(nameof(IViewModelFactory.Create))!
                     .MakeGenericMethod(registration.RootViewModelType)
-                    .Invoke(_factory, null)!;
+                    .Invoke(_factory, BindingFlags.DoNotWrapExceptions, null, null, null)!;
 
                 var root = (IRootViewModel)rootObservable;
 
@@ -104,8 +106,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                 }
                 catch
                 {
-                    // E1: a thrown guard is treated as "cannot leave."
-                    // Not logged yet.
+                    // A guard that throws is treated as "cannot leave". Not logged yet.
                     return;
                 }
                 if (!canLeave)
@@ -119,7 +120,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
             }
             catch
             {
-                // E2: leaving lifecycle throw is a VM bug. Continue with navigation.
+                // A throwing hook is a VM bug. Continue with the navigation. Not logged yet.
             }
 
             // Phase 3 — Truncate future, discarding any preserved frames.
@@ -147,7 +148,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
             }
             catch
             {
-                // E5: VM bug. Discard the broken frame and revert to previous.
+                // VM bug. Discard the broken frame and revert to the previous one. Not logged yet.
                 await DiscardFrameAsync(newFrame);
                 tab.Pop();
                 OnPropertyChanged(nameof(CurrentViewModel));
@@ -175,7 +176,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                 bool canLeave;
                 try
                 { canLeave = await guard.CanNavigateAwayAsync(); }
-                catch { return; }
+                catch { return; /* A guard that throws blocks leaving. Not logged yet. */ }
                 if (!canLeave)
                     return;
             }
@@ -185,17 +186,17 @@ namespace Wpf.Shell.Services.Navigation.Internal
             {
                 await DispatchOnNavigatedFromAsync(leaving, NavigationDirection.Backward);
             }
-            catch { /* E2 */ }
+            catch { /* VM bug, continue navigating. Not logged yet. */ }
 
-            // Move the pointer back. No discard — preserved frame stays alive.
+            // Phase 3 — Move the pointer back. No discard — preserved frame stays alive.
             tab.MoveBack();
 
-            // Notify View.
+            // Phase 4 — Notify View.
             OnPropertyChanged(nameof(CurrentViewModel));
             OnPropertyChanged(nameof(CanGoBack));
             OnPropertyChanged(nameof(CanGoForward));
 
-            // Arrive on the recovered frame.
+            // Phase 5 — Arrive on the recovered frame.
             var arrived = tab.Current;
             try
             {
@@ -204,7 +205,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                     new NavigationContext(IsFirstNavigation: false, From: NavigationDirection.Backward));
             }
             catch (OperationCanceledException) { }
-            catch { /* E5: leaving the user on a broken recovered frame. Not logged yet. */ }
+            catch { /* VM bug. The existing frame stays current. Not logged yet. */ }
         }
 
         public async Task GoForwardAsync()
@@ -226,7 +227,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                 bool canLeave;
                 try
                 { canLeave = await guard.CanNavigateAwayAsync(); }
-                catch { return; }
+                catch { return; /* A guard that throws blocks leaving. Not logged yet. */ }
                 if (!canLeave)
                     return;
             }
@@ -236,17 +237,17 @@ namespace Wpf.Shell.Services.Navigation.Internal
             {
                 await DispatchOnNavigatedFromAsync(leaving, NavigationDirection.Forward);
             }
-            catch { /* E2 */ }
+            catch { /* VM bug, continue navigating. Not logged yet. */ }
 
-            // Move the pointer forward. No construction — recovered frame stays alive.
+            // Phase 3 — Move the pointer forward. No construction — recovered frame stays alive.
             tab.MoveForward();
 
-            // Notify View.
+            // Phase 4 — Notify View.
             OnPropertyChanged(nameof(CurrentViewModel));
             OnPropertyChanged(nameof(CanGoBack));
             OnPropertyChanged(nameof(CanGoForward));
 
-            // Arrive on the recovered frame.
+            // Phase 5 — Arrive on the recovered frame.
             var arrived = tab.Current;
             try
             {
@@ -255,7 +256,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                     new NavigationContext(IsFirstNavigation: false, From: NavigationDirection.Forward));
             }
             catch (OperationCanceledException) { }
-            catch { /* E5 */ }
+            catch { /* VM bug. The existing frame stays current. Not logged yet. */ }
         }
 
         public async Task SwitchTabAsync(IRootViewModel root)
@@ -272,8 +273,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
             if (ReferenceEquals(root, _activeTab))
                 return;
 
-            // First activation: no leaving phase. The entering tab is fresh; its root frame
-            // is the one constructed eagerly at service construction and has never been arrived on.
+            // First activation: no leaving phase, because no tab is active yet.
             var isInitialActivation = _activeTab is null;
 
             if (!isInitialActivation)
@@ -287,7 +287,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                     bool canLeave;
                     try
                     { canLeave = await guard.CanNavigateAwayAsync(); }
-                    catch { return; }
+                    catch { return; /* A guard that throws blocks leaving. Not logged yet. */ }
                     if (!canLeave)
                         return;
                 }
@@ -297,23 +297,23 @@ namespace Wpf.Shell.Services.Navigation.Internal
                 {
                     await DispatchOnNavigatedFromAsync(leaving, NavigationDirection.TabSwitch);
                 }
-                catch { /* E2 */ }
+                catch { /* VM bug, continue navigating. Not logged yet. */ }
             }
 
             var arrived = enteringTab.Current;
             var isFirstNavigationOnArrived = !enteringTab.HasBeenActivated;
             enteringTab.MarkActivated();
 
-            // Phase 4 — Switch the active pointer.
+            // Phase 3 — Switch the active pointer.
             _activeTab = root;
 
-            // Phase 5 — Notify View.
+            // Phase 4 — Notify View.
             OnPropertyChanged(nameof(CurrentViewModel));
             OnPropertyChanged(nameof(ActiveTab));
             OnPropertyChanged(nameof(CanGoBack));
             OnPropertyChanged(nameof(CanGoForward));
 
-            // Phase 6 — Arrive.
+            // Phase 5 — Arrive.
             try
             {
                 await DispatchOnNavigatedToAsync(
@@ -323,7 +323,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                         From: NavigationDirection.TabSwitch));
             }
             catch (OperationCanceledException) { }
-            catch { /* E5 */ }
+            catch { /* VM bug. The existing frame stays current. Not logged yet. */ }
         }
 
         public Type? PeekForward()
@@ -371,8 +371,8 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
         /// <summary>
         /// Cancels the future frames in the active tab and runs the discard sequence on each.
-        /// Called as Phase 3 of NavigateToAsync. Per E3, all discards run to completion regardless
-        /// of individual failures, then navigation continues.
+        /// Called as Phase 3 of NavigateToAsync. All discards run to completion regardless of
+        /// individual failures, then navigation continues.
         /// </summary>
         private async Task TruncateFutureAsync(TabHistory tab)
         {
@@ -384,7 +384,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
         /// <summary>
         /// Runs the discard sequence on a single frame:
         /// cancel CTS → fire OnNavigatedFromAsync(Discarded) → Dispose if implemented.
-        /// Per E3, exceptions in any step are caught and ignored; the next step runs anyway.
+        /// Exceptions in any step are caught and ignored; the next step runs anyway.
         /// </summary>
         private async Task DiscardFrameAsync(Frame frame)
         {
@@ -430,8 +430,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
             }
 
             /// <summary>
-            /// The tab's root ViewModel. Stable for the tab's lifetime; the same instance the
-            /// dictionary keys to by type. Exposed so the navigation service's <c>Tabs</c>
+            /// The tab's root ViewModel, the same instance the first frame holds. Exposed so the navigation service's <c>Tabs</c>
             /// projection can read root references without re-casting frame ViewModels.
             /// </summary>
             public IRootViewModel Root { get; }

@@ -2,7 +2,7 @@
 {
     /// <summary>
     /// Contextual information passed to a ViewModel's <c>OnNavigatedToAsync</c> hook.
-    /// 
+    ///
     /// Allows a ViewModel to distinguish first-time initialization from subsequent re-entries,
     /// and to know which kind of navigation event caused it to become current.
     /// </summary>
@@ -10,21 +10,21 @@
     /// True when the ViewModel's <c>OnNavigatedToAsync</c> is being called for the first time
     /// on this instance. False on every subsequent call to the same instance (recovery via
     /// Forward, return via Backward, re-display via TabSwitch).
-    /// 
-    /// All VMs (singleton or transient) preserve their instance as long as they remain in the
-    /// navigation history. A transient VM only sees <c>IsFirstNavigation: true</c> a second time
-    /// if its previous instance was discarded (user branched past it) and a new instance was
-    /// later constructed for a fresh navigation to the same type.
+    ///
+    /// An instance is preserved for as long as it remains in the navigation history. Navigating to
+    /// a type whose previous instance was discarded constructs a new instance, which gets its own
+    /// first navigation.
     /// </param>
     /// <param name="From">
     /// The kind of navigation event that caused the ViewModel to become current. Combined with
     /// <paramref name="IsFirstNavigation"/>, lets the VM decide between full load, refresh, or no-op.
-    /// 
+    ///
     /// Common patterns:
     /// <list type="bullet">
-    ///   <item><c>(true, Forward)</c> — first activation; load all data.</item>
+    ///   <item><c>(true, Forward)</c> — first activation of a page; load all data.</item>
+    ///   <item><c>(true, TabSwitch)</c> — first activation of a tab root; load all data.</item>
     ///   <item><c>(false, Backward)</c> — user returned via back; consider refreshing stale data.</item>
-    ///   <item><c>(false, Forward)</c> — singleton re-entered after a discard above it; consider refresh.</item>
+    ///   <item><c>(false, Forward)</c> — user returned to a preserved page ahead; consider refreshing stale data.</item>
     ///   <item><c>(false, TabSwitch)</c> — user switched back to this tab; usually do nothing.</item>
     /// </list>
     /// </param>

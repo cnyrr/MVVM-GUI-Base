@@ -34,13 +34,10 @@ namespace Wpf.Shell.Bench
             await _app.StartAsync();
         }
 
-        protected override async void OnExit(ExitEventArgs e)
+        protected override void OnExit(ExitEventArgs e)
         {
-            if (_app is not null)
-            {
-                await _app.DisposeAsync();
-                _app = null;
-            }
+            _app?.DisposeAsync().AsTask().GetAwaiter().GetResult();
+            _app = null;
 
             base.OnExit(e);
         }

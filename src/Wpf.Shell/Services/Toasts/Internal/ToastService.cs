@@ -2,7 +2,6 @@
 using Wpf.Shell.Services.Toasts.Contracts;
 using Wpf.Shell.ViewModels.Toasts;
 
-
 namespace Wpf.Shell.Services.Toasts.Internal
 {
     internal sealed class ToastService : IToastService

@@ -36,7 +36,7 @@
     <sys:Double x:Key="Size.Toast.IconSize">20</sys:Double>
     <Thickness  x:Key="Thickness.ToastHost.Margin">24</Thickness>
 
-    <!-- ===== Border thicknesses (Thickness) =====
+    <!-- ===== Border thicknesses =====
          For Border.BorderThickness and similar Thickness-typed properties.
          Uniform (same value on all four sides). For asymmetric thicknesses
          (e.g., a single edge), declare a dedicated Thickness key. -->

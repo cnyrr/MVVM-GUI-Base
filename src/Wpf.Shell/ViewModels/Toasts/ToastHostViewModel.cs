@@ -2,7 +2,6 @@
 using Microsoft.Extensions.Logging;
 using System.Collections.ObjectModel;
 using System.Windows.Threading;
-using Wpf.Shell.Services.Toasts.Internal;
 
 namespace Wpf.Shell.ViewModels.Toasts
 {
@@ -11,9 +10,8 @@ namespace Wpf.Shell.ViewModels.Toasts
         private const int VisibleCap = 3;
         private static readonly TimeSpan TickInterval = TimeSpan.FromMilliseconds(100);
 
-        private readonly Queue<ToastViewModel> _queue = new();
+        private readonly Queue<(ToastViewModel Toast, TimeSpan Duration)> _queue = new();
         private readonly Dictionary<ToastViewModel, DateTime> _expiresAt = new();
-        private readonly Dictionary<ToastViewModel, TimeSpan> _scheduledDuration = new();
         private readonly DispatcherTimer _timer;
 
         private DateTime? _pauseStartedAt;
@@ -38,8 +36,7 @@ namespace Wpf.Shell.ViewModels.Toasts
             }
             else
             {
-                _queue.Enqueue(toast);
-                _scheduledDuration[toast] = duration;
+                _queue.Enqueue((toast, duration));
             }
         }
 
@@ -83,8 +80,7 @@ namespace Wpf.Shell.ViewModels.Toasts
 
             if (!toast.IsSticky)
             {
-                _scheduledDuration[toast] = duration;
-                _expiresAt[toast] = DateTime.UtcNow + duration;
+                _expiresAt[toast] = (_pauseStartedAt ?? DateTime.UtcNow) + duration;
                 EnsureTimerRunning();
             }
         }
@@ -93,7 +89,6 @@ namespace Wpf.Shell.ViewModels.Toasts
         {
             VisibleToasts.Remove(toast);
             _expiresAt.Remove(toast);
-            _scheduledDuration.Remove(toast);
 
             if (_expiresAt.Count == 0)
                 _timer.Stop();
@@ -103,13 +98,8 @@ namespace Wpf.Shell.ViewModels.Toasts
         {
             while (VisibleToasts.Count < VisibleCap && _queue.Count > 0)
             {
-                var next = _queue.Dequeue();
-                var duration = _scheduledDuration.TryGetValue(next, out var d)
-                    ? d
-                    : TimeSpan.FromSeconds(3.5);
-                _scheduledDuration.Remove(next);
-
-                Promote(next, duration);
+                var (toast, duration) = _queue.Dequeue();
+                Promote(toast, duration);
             }
         }
 

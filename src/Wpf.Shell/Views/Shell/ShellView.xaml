@@ -19,12 +19,12 @@
 
     <!--
         Layered Grid. All children share the same cell; z-order = declaration order.
-        Per-design: hamburger sits ABOVE the sidebar (always visible, always clickable).
+        The hamburger sits above the sidebar, so it can always be clicked.
 
           Layer 0: Content           (active tab's CurrentViewModel)
           Layer 1: Scrim             (visible only while sidebar expanded; click-to-close)
           Layer 2: Sidebar           (SidebarView; owns its own styled root)
-          Layer 3: Hamburger button  (always visible, always clickable, top-left)
+          Layer 3: Hamburger button  (always visible, top-left)
           Layer 4: Toast host        (top-most; hit-tests only where toasts paint)
     -->
     <Grid>
@@ -51,7 +51,7 @@
                                                   RelativeSource={RelativeSource AncestorType=UserControl},
                                                   Converter={StaticResource BoolToVis}}" />
 
-        <!-- ===== Layer 3: Hamburger button (always visible, always on top) ===== -->
+        <!-- ===== Layer 3: Hamburger button (above the sidebar) ===== -->
         <Button Style="{StaticResource Style.Button.Hamburger}"
                 Command="{Binding ToggleSidebarCommand}"
                 HorizontalAlignment="Left"

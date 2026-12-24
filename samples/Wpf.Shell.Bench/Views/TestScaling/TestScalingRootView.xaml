@@ -40,21 +40,21 @@
                            Foreground="{DynamicResource Brush.Content.Primary}" />
 
                 <TextBlock Margin="0,4,0,0"
-                    FontFamily="{DynamicResource FontFamily.Default}"
-                    FontSize="{DynamicResource FontSize.Body}"
-                    Foreground="{DynamicResource Brush.Content.Secondary}">
-                        <Run Text="Content viewport: " />
-                        <Run Text="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay, StringFormat={}{0:0}}" />
-                        <Run Text=" × " />
-                        <Run Text="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay, StringFormat={}{0:0}}" />
-                        <Run Text=" DIP" />
+                           FontFamily="{DynamicResource FontFamily.Default}"
+                           FontSize="{DynamicResource FontSize.Body}"
+                           Foreground="{DynamicResource Brush.Content.Secondary}">
+                    <Run Text="Content viewport: " />
+                    <Run Text="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay, StringFormat={}{0:0}}" />
+                    <Run Text=" × " />
+                    <Run Text="{Binding ActualHeight, RelativeSource={RelativeSource AncestorType=UserControl}, Mode=OneWay, StringFormat={}{0:0}}" />
+                    <Run Text=" DIP" />
                 </TextBlock>
 
                 <Button Content="Open Stress Test page"
-        Command="{Binding GoToStressTestCommand}"
-        HorizontalAlignment="Left"
-        Padding="16,8"
-        Margin="0,16,0,0" />
+                        Command="{Binding GoToStressTestCommand}"
+                        HorizontalAlignment="Left"
+                        Padding="16,8"
+                        Margin="0,16,0,0" />
             </StackPanel>
 
             <!-- Proportional star bands -->
