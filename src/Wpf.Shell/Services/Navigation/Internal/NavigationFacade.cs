@@ -13,7 +13,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
     /// <list type="bullet">
     ///   <item>Recover-vs-branch policy: inspects the active tab's next forward frame and
     ///   decides between <c>GoForwardAsync</c> (recovery) and <c>NavigateToAsync</c> (branch)
-    ///   based on VM type and parameter equality.</item>
+    ///   based on VM type.</item>
     ///   <item>Batch-aware notification re-raising: subscribes to the service's
     ///   <see cref="INotifyPropertyChanged"/> and re-raises events for consumers, suppressing
     ///   all property notifications during a <see cref="BeginBatch"/> scope so that compound
@@ -43,20 +43,13 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
         // ===== Operations =====
 
-        public Task NavigateAsync<TViewModel, TParameters>(
-            INavigationIntent<TViewModel, TParameters> intent)
-            where TViewModel : ObservableObject where TParameters : notnull, IEquatable<TParameters>
+        public Task NavigateAsync<TViewModel>() where TViewModel : ObservableObject
         {
             AssertUiThread();
-            ArgumentNullException.ThrowIfNull(intent);
 
-            var parameters = intent.ToParameters();
-
-            // Recover-vs-branch decision.
-            if (TryRecoverForward<TViewModel, TParameters>(parameters))
-                return _service.GoForwardAsync();
-
-            return _service.NavigateToAsync<TViewModel, TParameters>(parameters);
+            return _service.PeekForward() == typeof(TViewModel)
+                ? _service.GoForwardAsync()
+                : _service.NavigateToAsync<TViewModel>();
         }
 
         public Task GoBackAsync()
@@ -135,25 +128,6 @@ namespace Wpf.Shell.Services.Navigation.Internal
             }
 
             OnPropertyChanged(e.PropertyName);
-        }
-
-        /// <summary>
-        /// Inspects the active tab's next forward frame. Returns true if it represents the same
-        /// navigation as the requested intent (matching VM type and parameters that compare equal),
-        /// indicating the framework should recover via <c>GoForwardAsync</c> rather than push.
-        /// </summary>
-        private bool TryRecoverForward<TViewModel, TParameters>(TParameters parameters)
-            where TViewModel : ObservableObject
-        {
-            var peek = _service.PeekForward();
-            if (peek is null)
-                return false;
-
-            if (peek.ViewModelType != typeof(TViewModel))
-                return false;
-
-            return peek.Parameters is TParameters stored
-                && Equals(stored, parameters);
         }
 
         private static void AssertUiThread()

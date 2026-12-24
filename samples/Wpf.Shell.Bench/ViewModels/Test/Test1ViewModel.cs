@@ -8,7 +8,7 @@ namespace Wpf.Shell.Bench.ViewModels.Test
 {
     public sealed partial class Test1ViewModel
         : ViewModelBase,
-          INavigationAware<NoParameters>
+          INavigationAware
     {
         private readonly INavigationFacade _nav;
 
@@ -21,7 +21,6 @@ namespace Wpf.Shell.Bench.ViewModels.Test
         private int _visitCount;
 
         public Task OnNavigatedToAsync(
-            NoParameters parameters,
             NavigationContext context,
             CancellationToken cancellationToken)
         {
@@ -34,6 +33,6 @@ namespace Wpf.Shell.Bench.ViewModels.Test
 
         [RelayCommand]
         private Task GoForwardToTest2Async() =>
-            _nav.NavigateAsync(new Open<Test2ViewModel>());
+            _nav.NavigateAsync<Test2ViewModel>();
     }
 }

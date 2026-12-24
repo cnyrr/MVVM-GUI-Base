@@ -6,9 +6,9 @@ namespace Wpf.Shell.Services.Navigation.Contracts
     /// <summary>
     /// The public navigation API consumed by ViewModels.
     /// 
-    /// Translates typed navigation intents into operations on the underlying navigation primitive,
+    /// Translates navigation requests into operations on the underlying navigation primitive,
     /// applying the recover-vs-branch policy uniformly: if the next forward frame matches the
-    /// requested intent (same ViewModel type and equal parameters by record value), the framework
+    /// requested ViewModel type, the framework
     /// goes forward and recovers the existing frame; otherwise it pushes a new frame and discards
     /// any preserved future.
     /// 
@@ -61,20 +61,16 @@ namespace Wpf.Shell.Services.Navigation.Contracts
         // ===== Operations =====
 
         /// <summary>
-        /// Dispatches a typed navigation intent.
+        /// Navigates to <typeparamref name="TViewModel"/> within the active tab.
         /// 
-        /// The framework inspects the intent's type arguments and the active tab's history to
-        /// decide between recovery and branching:
+        /// The framework inspects the active tab's history to decide between recovery and branching:
         /// <list type="bullet">
-        ///   <item>If the next forward frame's ViewModel type matches the intent's target and its
-        ///   parameters are equal (by record value) to those produced by the intent, the framework
+        ///   <item>If the next forward frame's ViewModel is of the requested type, the framework
         ///   recovers the existing frame via forward navigation.</item>
         ///   <item>Otherwise, the framework pushes a fresh frame, discarding any preserved future.</item>
         /// </list>
         /// </summary>
-        Task NavigateAsync<TViewModel, TParameters>(
-            INavigationIntent<TViewModel, TParameters> intent)
-            where TViewModel : ObservableObject where TParameters : notnull, IEquatable<TParameters>;
+        Task NavigateAsync<TViewModel>() where TViewModel : ObservableObject;
 
         /// <summary>
         /// Moves the active tab's history pointer back by one. Throws if <see cref="CanGoBack"/>

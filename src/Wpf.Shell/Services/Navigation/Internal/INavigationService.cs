@@ -20,7 +20,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
     /// point for activating a tab, including the very first activation at startup.
     /// 
     /// This interface is not visible to ViewModels. ViewModels navigate through
-    /// <see cref="INavigationFacade"/>, which translates intents into calls on this service and
+    /// <see cref="INavigationFacade"/>, which translates requests into calls on this service and
     /// implements the recover-vs-branch decision.
     /// 
     /// All methods on this interface assume they are called on the WPF UI thread. In Debug builds,
@@ -84,19 +84,18 @@ namespace Wpf.Shell.Services.Navigation.Internal
         /// 
         /// If the current index is not at the tip, the future frames are truncated and discarded.
         /// Each discarded frame's ViewModel receives
-        /// <see cref="INavigationAware{TParameters}.OnNavigatedFromAsync"/> with
+        /// <see cref="INavigationAware.OnNavigatedFromAsync"/> with
         /// <see cref="NavigationDirection.Discarded"/> if it implements the interface, then
         /// <see cref="System.IDisposable.Dispose"/> is called if implemented.
         /// 
         /// The leaving ViewModel's <see cref="INavigationGuard.CanNavigateAwayAsync"/> is queried
         /// first if implemented; a false result silently aborts the navigation.
         /// </summary>
-        Task NavigateToAsync<TViewModel, TParameters>(TParameters parameters)
-            where TViewModel : ObservableObject where TParameters : notnull, IEquatable<TParameters>;
+        Task NavigateToAsync<TViewModel>() where TViewModel : ObservableObject;
 
         /// <summary>
         /// Moves the active tab's current index back by one. The previous frame's ViewModel becomes
-        /// current and receives <see cref="INavigationAware{TParameters}.OnNavigatedToAsync"/> if
+        /// current and receives <see cref="INavigationAware.OnNavigatedToAsync"/> if
         /// it implements the interface, with <see cref="NavigationDirection.Backward"/>.
         /// 
         /// Throws if <see cref="CanGoBack"/> is false.
@@ -105,7 +104,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
         /// <summary>
         /// Moves the active tab's current index forward by one. The recovered frame's ViewModel
-        /// becomes current and receives <see cref="INavigationAware{TParameters}.OnNavigatedToAsync"/>
+        /// becomes current and receives <see cref="INavigationAware.OnNavigatedToAsync"/>
         /// if it implements the interface, with <see cref="NavigationDirection.Forward"/>.
         /// 
         /// Throws if <see cref="CanGoForward"/> is false.
@@ -117,14 +116,14 @@ namespace Wpf.Shell.Services.Navigation.Internal
         /// 
         /// On first invocation (no active tab yet): activates <paramref name="root"/> as the
         /// initial tab. There is no leaving phase. Fires
-        /// <see cref="INavigationAware{TParameters}.OnNavigatedToAsync"/> on the root with
+        /// <see cref="INavigationAware.OnNavigatedToAsync"/> on the root with
         /// <see cref="NavigationContext.IsFirstNavigation"/> = true and
         /// <see cref="NavigationDirection.TabSwitch"/>.
         /// 
         /// On subsequent invocations: the leaving tab's current ViewModel receives
-        /// <see cref="INavigationAware{TParameters}.OnNavigatedFromAsync"/> with
+        /// <see cref="INavigationAware.OnNavigatedFromAsync"/> with
         /// <see cref="NavigationDirection.TabSwitch"/>; the entering tab's current ViewModel
-        /// receives <see cref="INavigationAware{TParameters}.OnNavigatedToAsync"/> with the same
+        /// receives <see cref="INavigationAware.OnNavigatedToAsync"/> with the same
         /// direction.
         /// 
         /// No-op if <paramref name="root"/> is already the active tab. Throws if
@@ -133,12 +132,12 @@ namespace Wpf.Shell.Services.Navigation.Internal
         Task SwitchTabAsync(IRootViewModel root);
 
         /// <summary>
-        /// Returns a snapshot of the next forward frame in the active tab's history, or null if
+        /// Returns the ViewModel type of the next forward frame in the active tab's history, or null if
         /// no forward frame exists.
         /// 
-        /// Used by the facade to decide between recovery (matching VM type and parameters) and
+        /// Used by the facade to decide between recovery (matching VM type) and
         /// branching (push, discarding the future). Does not modify state.
         /// </summary>
-        ForwardPeek? PeekForward();
+        Type? PeekForward();
     }
 }

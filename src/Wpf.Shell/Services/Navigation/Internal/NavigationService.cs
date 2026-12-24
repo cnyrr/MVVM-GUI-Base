@@ -56,7 +56,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                     throw new InvalidOperationException(
                         $"Tab {registration.RootViewModelType.Name} is registered more than once.");
 
-                // Same runtime-typed factory invocation pattern used by Phase 4 of NavigateToAsync.
+                // Root types are only known at runtime, so the generic factory is invoked reflectively.
                 var rootObservable = (ObservableObject)_factory.GetType()
                     .GetMethod(nameof(IViewModelFactory.Create))!
                     .MakeGenericMethod(registration.RootViewModelType)
@@ -64,7 +64,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
                 var root = (IRootViewModel)rootObservable;
 
-                var rootFrame = new Frame(rootObservable, NoParameters.Instance, new CancellationTokenSource());
+                var rootFrame = new Frame(rootObservable, new CancellationTokenSource());
                 _tabs[registration.RootViewModelType] = new TabHistory(rootFrame, root);
             }
         }
@@ -86,8 +86,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
         // ===== Operations =====
 
-        public async Task NavigateToAsync<TViewModel, TParameters>(TParameters parameters)
-            where TViewModel : ObservableObject where TParameters : notnull, IEquatable<TParameters>
+        public async Task NavigateToAsync<TViewModel>() where TViewModel : ObservableObject
         {
             AssertUiThread();
             EnsureBootstrapped();
@@ -127,12 +126,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
             await TruncateFutureAsync(tab);
 
             // Phase 4 — Construct new frame, append, advance pointer.
-            var newVm = (ObservableObject)_factory.GetType()
-                .GetMethod(nameof(IViewModelFactory.Create))!
-                .MakeGenericMethod(typeof(TViewModel))
-                .Invoke(_factory, null)!;
-
-            var newFrame = new Frame(newVm, parameters!, new CancellationTokenSource());
+            var newFrame = new Frame(_factory.Create<TViewModel>(), new CancellationTokenSource());
             tab.Push(newFrame);
 
             // Phase 5 — Notify View. The new VM renders in its loading state.
@@ -332,17 +326,13 @@ namespace Wpf.Shell.Services.Navigation.Internal
             catch { /* E5 */ }
         }
 
-        public ForwardPeek? PeekForward()
+        public Type? PeekForward()
         {
             AssertUiThread();
             EnsureBootstrapped();
 
             var tab = _tabs[_activeTab!.GetType()];
-            if (!tab.CanGoForward)
-                return null;
-
-            var next = tab.PeekForward();
-            return new ForwardPeek(next.ViewModel.GetType(), next.Parameters);
+            return tab.CanGoForward ? tab.PeekForward().ViewModel.GetType() : null;
         }
 
         private void EnsureBootstrapped()
@@ -362,43 +352,20 @@ namespace Wpf.Shell.Services.Navigation.Internal
         // ===== Lifecycle dispatch =====
 
         /// <summary>
-        /// Calls OnNavigatedToAsync on the frame's VM if it implements INavigationAware for the
-        /// frame's parameter type. The implementation check is at runtime against the stored
-        /// parameters' concrete type.
+        /// Calls OnNavigatedToAsync on the frame's VM if it implements INavigationAware.
         /// </summary>
-        private static async Task DispatchOnNavigatedToAsync(Frame frame, NavigationContext context)
-        {
-            var vm = frame.ViewModel;
-            var parameters = frame.Parameters;
-            var parametersType = parameters.GetType();
-
-            var awareType = typeof(INavigationAware<>).MakeGenericType(parametersType);
-
-            if (!awareType.IsInstanceOfType(vm))
-                return;
-
-            var method = awareType.GetMethod(nameof(INavigationAware<object>.OnNavigatedToAsync))!;
-            var task = (Task)method.Invoke(vm, new[] { parameters, context, frame.Cts.Token })!;
-            await task;
-        }
+        private static Task DispatchOnNavigatedToAsync(Frame frame, NavigationContext context)
+            => frame.ViewModel is INavigationAware aware
+                ? aware.OnNavigatedToAsync(context, frame.Cts.Token)
+                : Task.CompletedTask;
 
         /// <summary>
-        /// Calls OnNavigatedFromAsync on the frame's VM if it implements INavigationAware for the
-        /// frame's parameter type.
+        /// Calls OnNavigatedFromAsync on the frame's VM if it implements INavigationAware.
         /// </summary>
-        private static async Task DispatchOnNavigatedFromAsync(Frame frame, NavigationDirection direction)
-        {
-            var vm = frame.ViewModel;
-            var parametersType = frame.Parameters.GetType();
-            var awareType = typeof(INavigationAware<>).MakeGenericType(parametersType);
-
-            if (!awareType.IsInstanceOfType(vm))
-                return;
-
-            var method = awareType.GetMethod(nameof(INavigationAware<object>.OnNavigatedFromAsync))!;
-            var task = (Task)method.Invoke(vm, new object[] { direction })!;
-            await task;
-        }
+        private static Task DispatchOnNavigatedFromAsync(Frame frame, NavigationDirection direction)
+            => frame.ViewModel is INavigationAware aware
+                ? aware.OnNavigatedFromAsync(direction)
+                : Task.CompletedTask;
 
         // ===== Discard cleanup =====
 

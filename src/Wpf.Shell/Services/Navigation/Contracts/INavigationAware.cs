@@ -8,14 +8,11 @@
     /// 
     /// Both methods have default no-op implementations; ViewModels override only the hooks they need.
     /// 
-    /// ViewModels that require no navigation parameters should declare
-    /// <c>INavigationAware&lt;NoParameters&gt;</c>.
+    /// Navigation carries no data. State lives in a shared model or in the ViewModel itself; a
+    /// ViewModel that depends on a model reads it in <see cref="OnNavigatedToAsync"/>, which also
+    /// runs when an existing instance is reused.
     /// </summary>
-    /// <typeparam name="TParameters">
-    /// The strongly-typed parameter contract for this ViewModel. Define a record per VM
-    /// (e.g. <c>CustomerDetailParameters</c>) or use <see cref="NoParameters"/> for none.
-    /// </typeparam>
-    public interface INavigationAware<TParameters>
+    public interface INavigationAware
     {
         /// <summary>
         /// Called when this ViewModel becomes the current view.
@@ -23,7 +20,7 @@
         /// Fires on first activation (push), on recovery (Forward after Back), on return (Back),
         /// and on tab re-display (TabSwitch). Use <paramref name="context"/> to distinguish.
         /// 
-        /// Convention: this method should not throw. Validate parameters at entry and represent
+        /// Convention: this method should not throw. Represent
         /// failures as ViewModel state (e.g. a LoadState property) rather than exceptions.
         /// Throws are treated as VM bugs by the framework — the broken VM is discarded and the
         /// previous frame becomes current.
@@ -31,10 +28,6 @@
         /// <see cref="System.OperationCanceledException"/> is the exception: it propagates normally
         /// and indicates cooperative cancellation, not failure.
         /// </summary>
-        /// <param name="parameters">
-        /// The parameters supplied at navigation time. For <see cref="NoParameters"/>, this is
-        /// always <see cref="NoParameters.Instance"/>.
-        /// </param>
         /// <param name="context">
         /// Information about why this VM is becoming current
         /// (first navigation vs. subsequent, and the direction of the navigation event).
@@ -44,7 +37,6 @@
         /// Threaded through async calls; checked after each <c>await</c> before mutating state.
         /// </param>
         Task OnNavigatedToAsync(
-            TParameters parameters,
             NavigationContext context,
             CancellationToken cancellationToken)
             => Task.CompletedTask;

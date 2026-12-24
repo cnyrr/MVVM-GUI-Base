@@ -18,6 +18,6 @@ namespace Wpf.Shell.Bench.ViewModels.TestScaling
         }
 
         [RelayCommand]
-        private Task GoToStressTestAsync() => _nav.NavigateAsync(new Open<TestStressViewModel>());
+        private Task GoToStressTestAsync() => _nav.NavigateAsync<TestStressViewModel>();
     }
 }
