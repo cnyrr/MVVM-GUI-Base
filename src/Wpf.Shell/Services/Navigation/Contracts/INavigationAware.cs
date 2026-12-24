@@ -22,7 +22,7 @@
         /// 
         /// Convention: this method should not throw. Represent
         /// failures as ViewModel state (e.g. a LoadState property) rather than exceptions.
-        /// Throws are treated as VM bugs by the framework — the broken VM is discarded and the
+        /// Throws are treated as VM bugs by the shell — the broken VM is discarded and the
         /// previous frame becomes current.
         /// 
         /// <see cref="System.OperationCanceledException"/> is the exception: it propagates normally

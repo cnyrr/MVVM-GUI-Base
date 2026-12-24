@@ -16,7 +16,7 @@ namespace Wpf.Shell
         private readonly IHost _host;
         private readonly Type _initialTabType;
         private readonly Func<Window> _mainWindowFactory;
-        private readonly IReadOnlyList<PageRegistration> _views;
+        private readonly IReadOnlyList<ViewRegistration> _views;
 
         private bool _started;
         private bool _disposed;
@@ -25,7 +25,7 @@ namespace Wpf.Shell
             IHost host,
             Type initialTabType,
             Func<Window> mainWindowFactory,
-            IReadOnlyList<PageRegistration> views)
+            IReadOnlyList<ViewRegistration> views)
         {
             _host = host;
             _initialTabType = initialTabType;

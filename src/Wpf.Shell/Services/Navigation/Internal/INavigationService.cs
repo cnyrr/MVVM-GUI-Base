@@ -13,9 +13,9 @@ namespace Wpf.Shell.Services.Navigation.Internal
     /// detail ViewModels are transient and may be discarded when the user branches past them.
     /// 
     /// Tabs are registered declaratively via
-    /// <see cref="Wpf.Shell.Services.Navigation.NavigationRegistration.AddTab{TRoot}"/>; the
+    /// <see cref="Wpf.Shell.ShellBuilder.AddTab{TRoot, TView}"/>; the
     /// implementation resolves each registered root via <see cref="InitializeTabs"/>, which
-    /// Bootstrap calls after the DI host is built. There is no other registration or
+    /// ShellBuilder calls after the DI host is built. There is no other registration or
     /// initialization step on this interface — <see cref="SwitchTabAsync"/> is the single entry
     /// point for activating a tab, including the very first activation at startup.
     /// 
@@ -64,7 +64,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
         /// Resolves every tab root in <paramref name="registrations"/> and builds the per-tab
         /// history dictionary. Called once, by <see cref="Wpf.Shell.ShellBuilder"/>, after the DI
         /// host has been built and before anything touches <see cref="Tabs"/>,
-        /// <see cref="SwitchTabAsync"/>, or any consumer of those.
+        /// <see cref="SwitchTabAsync"/>, or anything that uses those.
         ///
         /// Roots arrive here rather than at construction because they typically depend on
         /// <see cref="Contracts.INavigationFacade"/>; resolving them while this service is itself

@@ -8,7 +8,7 @@ namespace Wpf.Shell.Services.Navigation.Contracts
     /// 
     /// Translates navigation requests into operations on the underlying navigation primitive,
     /// applying the recover-vs-branch policy uniformly: if the next forward frame matches the
-    /// requested ViewModel type, the framework
+    /// requested ViewModel type, the shell
     /// goes forward and recovers the existing frame; otherwise it pushes a new frame and discards
     /// any preserved future.
     /// 
@@ -16,7 +16,7 @@ namespace Wpf.Shell.Services.Navigation.Contracts
     /// batching mechanism for compound transitions that should appear as a single visual change.
     /// 
     /// Tabs are registered declaratively via
-    /// <see cref="Wpf.Shell.Services.Navigation.NavigationRegistration.AddTab{TRoot}"/>; root
+    /// <see cref="Wpf.Shell.ShellBuilder.AddTab{TRoot, TView}"/>; root
     /// ViewModels are constructed eagerly at app startup and exposed via <see cref="Tabs"/>.
     /// The first <see cref="SwitchTabAsync"/> call activates the initial tab — there is no
     /// separate initialization step on this surface.
@@ -63,11 +63,11 @@ namespace Wpf.Shell.Services.Navigation.Contracts
         /// <summary>
         /// Navigates to <typeparamref name="TViewModel"/> within the active tab.
         /// 
-        /// The framework inspects the active tab's history to decide between recovery and branching:
+        /// The shell inspects the active tab's history to decide between recovery and branching:
         /// <list type="bullet">
-        ///   <item>If the next forward frame's ViewModel is of the requested type, the framework
+        ///   <item>If the next forward frame's ViewModel is of the requested type, the shell
         ///   recovers the existing frame via forward navigation.</item>
-        ///   <item>Otherwise, the framework pushes a fresh frame, discarding any preserved future.</item>
+        ///   <item>Otherwise, the shell pushes a fresh frame, discarding any preserved future.</item>
         /// </list>
         /// </summary>
         Task NavigateAsync<TViewModel>() where TViewModel : ObservableObject;

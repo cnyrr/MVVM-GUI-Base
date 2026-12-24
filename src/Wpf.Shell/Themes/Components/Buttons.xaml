@@ -3,19 +3,16 @@
                     xmlns:sys="clr-namespace:System;assembly=mscorlib">
 
     <!--
-        Component styles for the shell. Reference theme tokens (Brush.*) and
-        sizing tokens (Space.*, Size.*, Thickness.*, Radius.*) via DynamicResource
-        so theme swaps and any future sizing-token swap repaint without rebuilding.
+        Component styles for the shell. Reference Brush.* and sizing keys via
+        DynamicResource so theme swaps repaint without rebuilding.
 
         Two styles in this file:
           * Style.Button.Hamburger  — the always-visible menu button.
           * Style.Button.SidebarTab — sidebar row buttons. Selected-state styling
                                       is added per-instance via DataTrigger in
-                                      ShellView.xaml.
+                                      SidebarView.xaml.
 
-        New shell-related button styles go here. Non-shell button styles
-        (primary, secondary, danger, etc. for dialogs/forms) belong in their own
-        component file when they arrive.
+        Only the shell's own buttons belong here. An app declares its own styles.
     -->
 
     <!-- ============================================================
@@ -91,8 +88,8 @@
          Style.Button.SidebarTab
 
          Full-width sidebar row. Left-aligned content. Hover / pressed /
-         focus states only. Selected-state styling is the responsibility
-         of the consumer — add via DataTrigger on the per-instance style.
+         focus states only. Selected-state styling is added
+         by SidebarView via DataTrigger on the per-instance style.
          ============================================================ -->
     <Style x:Key="Style.Button.SidebarTab" TargetType="Button">
         <Setter Property="HorizontalAlignment" Value="Stretch" />
@@ -122,13 +119,13 @@
                 <ControlTemplate TargetType="Button">
                     <Grid>
                         <!-- Fill layer. Background flips on hover / pressed and is
-                             also the surface a consumer's selected-state DataTrigger
+                             also the surface SidebarView's selected-state DataTrigger
                              paints. -->
                         <Border x:Name="Fill"
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="{DynamicResource Radius.S}" />
 
-                        <!-- Content (the consumer's <TextBlock/> etc.) -->
+                        <!-- Content (the tab label) -->
                         <ContentPresenter Margin="{TemplateBinding Padding}"
                                           HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
                                           VerticalAlignment="{TemplateBinding VerticalContentAlignment}"

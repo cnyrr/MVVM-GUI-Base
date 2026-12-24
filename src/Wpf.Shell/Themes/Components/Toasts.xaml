@@ -6,7 +6,7 @@
         Toast component styles. The toast view uses Style.Toast.Container as
         its root, plus Style.Button.ToastDismiss for the X button. Per-severity
         accent color (left bar + icon stroke) is selected via DataTrigger on
-        Severity in the consuming view, not here.
+        Severity in ToastView, not here.
 
         Slide-and-fade entry/exit animation lives on the toast view's
         FrameworkElement.Triggers (Loaded event), not in the style — animation

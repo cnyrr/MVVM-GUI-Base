@@ -18,7 +18,7 @@ namespace Wpf.Shell
         private readonly HostApplicationBuilder _hostBuilder;
 
         private readonly List<TabRegistration> _tabs = [];
-        private readonly List<PageRegistration> _views = [];
+        private readonly List<ViewRegistration> _views = [];
         private readonly List<Type> _pages = [];
 
         private Type? _initialTabType;
@@ -45,7 +45,7 @@ namespace Wpf.Shell
                     $"Tab '{type.Name}' is already registered. Each tab root may be added once.");
 
             _tabs.Add(new TabRegistration(type));
-            _views.Add(new PageRegistration(type, typeof(TView)));
+            _views.Add(new ViewRegistration(type, typeof(TView)));
             return this;
         }
 
@@ -66,7 +66,7 @@ namespace Wpf.Shell
                     $"Page '{type.Name}' is already registered. Each page may be added once.");
 
             _pages.Add(type);
-            _views.Add(new PageRegistration(type, typeof(TView)));
+            _views.Add(new ViewRegistration(type, typeof(TView)));
             return this;
         }
 
@@ -117,7 +117,7 @@ namespace Wpf.Shell
 
             Validate();
 
-            RegisterFrameworkServices();
+            RegisterShellServices();
 
             var host = _hostBuilder.Build();
 
@@ -148,7 +148,7 @@ namespace Wpf.Shell
                     "No main window declared. Call WithMainWindow<TWindow>() before Build().");
         }
 
-        private void RegisterFrameworkServices()
+        private void RegisterShellServices()
         {
             var services = _hostBuilder.Services;
 

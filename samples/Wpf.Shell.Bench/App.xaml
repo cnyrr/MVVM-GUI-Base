@@ -10,15 +10,16 @@
                 <!--
                     Merge order matters.
 
-                    Framework entry dictionary. The shell loads this itself at
+                    Shell entry dictionary. The shell loads this itself at
                     runtime; it is merged here only so the XAML designer can
-                    resolve framework keys. Must stay first so app-level keys
-                    added below can override framework defaults.
+                    resolve shell keys. Must stay first so app-level keys
+                    added below can override shell defaults.
 
                     VM ↔ View mappings are declared in App.xaml.cs through
                     AddTab and AddPage.
                 -->
                 <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Wpf.Shell.xaml" />
+                <ResourceDictionary Source="Resources/Sizing.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

@@ -8,7 +8,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
     /// A frame couples a ViewModel instance with a
     /// cancellation token source for cooperative cancellation of in-flight async work.
     /// 
-    /// Frames are constructed by the navigation service on push and on bootstrap. They are
+    /// Frames are constructed by the navigation service on push and when tabs are initialized. They are
     /// removed from the history on discard (branching past them); the service runs the discard
     /// cleanup sequence (cancel CTS, fire <c>OnNavigatedFromAsync(Discarded)</c> if applicable,
     /// dispose if applicable) before dropping the reference.

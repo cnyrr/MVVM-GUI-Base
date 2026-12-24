@@ -5,15 +5,14 @@ using Wpf.Shell.Services.Navigation.Internal;
 namespace Wpf.Shell.Services.Navigation
 {
     /// <summary>
-    /// DI registration for the navigation framework. Call <see cref="AddNavigation"/> once
-    /// during composition (typically in <c>Bootstrap.cs</c>) to register the navigation service,
-    /// the facade, and the ViewModel factory. Then call <see cref="AddTab{TRoot}"/> once per tab
-    /// to register its root ViewModel.
+    /// DI registration for navigation. <see cref="Wpf.Shell.ShellBuilder"/> calls
+    /// <see cref="AddNavigation"/> once to register the navigation service, the facade, and the
+    /// ViewModel factory. Tab roots are registered by the builder itself.
     /// </summary>
     internal static class NavigationRegistration
     {
         /// <summary>
-        /// Registers the navigation framework's core services as singletons.
+        /// Registers navigation's core services as singletons.
         /// </summary>
         public static IServiceCollection AddNavigation(this IServiceCollection services)
         {

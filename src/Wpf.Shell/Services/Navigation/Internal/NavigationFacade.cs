@@ -15,7 +15,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
     ///   decides between <c>GoForwardAsync</c> (recovery) and <c>NavigateToAsync</c> (branch)
     ///   based on VM type.</item>
     ///   <item>Batch-aware notification re-raising: subscribes to the service's
-    ///   <see cref="INotifyPropertyChanged"/> and re-raises events for consumers, suppressing
+    ///   <see cref="INotifyPropertyChanged"/> and re-raises events for its subscribers, suppressing
     ///   all property notifications during a <see cref="BeginBatch"/> scope so that compound
     ///   navigation sequences appear as a single atomic transition.</item>
     /// </list>

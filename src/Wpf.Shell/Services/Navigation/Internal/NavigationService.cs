@@ -44,7 +44,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
 
             // One pass in list order; resolve each root via the factory and wrap it in a
             // TabHistory. The factory is the single seam to DI — direct IServiceProvider access is
-            // forbidden in the navigation framework. Roots are singletons, so the factory returns
+            // forbidden in navigation. Roots are singletons, so the factory returns
             // the canonical instances.
             //
             // Tab order comes from the builder's list, not from container enumeration. The
@@ -89,7 +89,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
         public async Task NavigateToAsync<TViewModel>() where TViewModel : ObservableObject
         {
             AssertUiThread();
-            EnsureBootstrapped();
+            EnsureActiveTab();
 
             var tab = _tabs[_activeTab!.GetType()];
             var leaving = tab.Current;
@@ -105,7 +105,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
                 catch
                 {
                     // E1: a thrown guard is treated as "cannot leave."
-                    // Logging deferred until the notification service exists.
+                    // Not logged yet.
                     return;
                 }
                 if (!canLeave)
@@ -159,7 +159,7 @@ namespace Wpf.Shell.Services.Navigation.Internal
         public async Task GoBackAsync()
         {
             AssertUiThread();
-            EnsureBootstrapped();
+            EnsureActiveTab();
 
             var tab = _tabs[_activeTab!.GetType()];
 
@@ -204,13 +204,13 @@ namespace Wpf.Shell.Services.Navigation.Internal
                     new NavigationContext(IsFirstNavigation: false, From: NavigationDirection.Backward));
             }
             catch (OperationCanceledException) { }
-            catch { /* E5: leaving the user on a broken recovered frame. Logged when notification service exists. */ }
+            catch { /* E5: leaving the user on a broken recovered frame. Not logged yet. */ }
         }
 
         public async Task GoForwardAsync()
         {
             AssertUiThread();
-            EnsureBootstrapped();
+            EnsureActiveTab();
 
             var tab = _tabs[_activeTab!.GetType()];
 
@@ -329,13 +329,13 @@ namespace Wpf.Shell.Services.Navigation.Internal
         public Type? PeekForward()
         {
             AssertUiThread();
-            EnsureBootstrapped();
+            EnsureActiveTab();
 
             var tab = _tabs[_activeTab!.GetType()];
             return tab.CanGoForward ? tab.PeekForward().ViewModel.GetType() : null;
         }
 
-        private void EnsureBootstrapped()
+        private void EnsureActiveTab()
         {
             if (_activeTab is null)
                 throw new InvalidOperationException(

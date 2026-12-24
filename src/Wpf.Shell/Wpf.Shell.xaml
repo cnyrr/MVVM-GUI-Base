@@ -6,23 +6,23 @@
                     >
 
     <!--
-        Framework entry dictionary. The single resource seam consumers merge.
+        Shell entry dictionary. The single resource seam between shell and app.
 
         The shell merges this into Application.Resources at startup, ahead of the
-        app's own dictionaries, so app-level keys override framework defaults.
+        app's own dictionaries, so app-level keys override shell defaults.
 
         An app may also merge it in App.xaml, FIRST, so the XAML designer can
-        resolve framework keys. The shell then does not merge it again:
+        resolve shell keys. The shell then does not merge it again:
             pack://application:,,,/Wpf.Shell;component/Wpf.Shell.xaml
 
-        The internal composition below is framework-owned and may change without
-        notice — consumers must not reference these files directly.
+        The internal composition below is shell-owned and may change without
+        notice — apps must not reference these files directly.
 
         Merge order:
-          1. Sizing    — theme-independent dimensional tokens.
+          1. Sizing    — the shell's theme-independent dimensions.
           2. Light     — baseline theme colors, so the designer always has values.
           3. Components— control styles; reference 1 and 2 via DynamicResource.
-          4. Templates — framework VM ↔ View mappings.
+          4. Templates — shell VM ↔ View mappings.
 
         The active theme dictionary is NOT merged here. ITheming appends it to
         Application.Resources at runtime, where it lands after this dictionary
@@ -35,7 +35,7 @@
         <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Themes/Components/Toasts.xaml" />
     </ResourceDictionary.MergedDictionaries>
 
-    <!-- ===== Framework VM ↔ View mappings ===== -->
+    <!-- ===== Shell VM ↔ View mappings ===== -->
     <DataTemplate DataType="{x:Type toast_vm:ToastViewModel}">
         <toast_v:ToastView />
     </DataTemplate>
