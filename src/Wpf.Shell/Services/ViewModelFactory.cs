@@ -3,13 +3,6 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Wpf.Shell.Services
 {
-    /// <summary>
-    /// Default implementation of <see cref="IViewModelFactory"/>.
-    /// 
-    /// Thin wrapper around <see cref="IServiceProvider"/> that resolves ViewModel instances
-    /// according to their DI lifetime registration. Exists to keep consuming services'
-    /// dependencies typed and to provide a substitution seam for tests.
-    /// </summary>
     internal sealed class ViewModelFactory : IViewModelFactory
     {
         private readonly IServiceProvider _provider;

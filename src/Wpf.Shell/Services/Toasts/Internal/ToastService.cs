@@ -5,11 +5,6 @@ using Wpf.Shell.ViewModels.Toasts;
 
 namespace Wpf.Shell.Services.Toasts.Internal
 {
-    /// <summary>
-    /// <see cref="IToastService"/> implementation. Auto-marshals to the UI thread
-    /// (toast surfacing must be ergonomic from background services). All real
-    /// work is delegated to <see cref="ToastHostViewModel"/>.
-    /// </summary>
     internal sealed class ToastService : IToastService
     {
         private readonly ToastHostViewModel _host;
@@ -49,11 +44,6 @@ namespace Wpf.Shell.Services.Toasts.Internal
         public void Error(string message) =>
             Show(message, new ToastOptions { Severity = ToastSeverity.Error });
 
-        /// <summary>
-        /// Maps the <see cref="ToastDuration"/> preset to a wall-clock value.
-        /// Hardcoded today; intended to read from settings once that subsystem
-        /// lands.
-        /// </summary>
         private static TimeSpan DurationToTimeSpan(ToastDuration d) => d switch
         {
             ToastDuration.Short => TimeSpan.FromSeconds(2),

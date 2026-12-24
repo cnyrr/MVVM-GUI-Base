@@ -6,15 +6,6 @@ using Wpf.Shell.Services.Toasts.Internal;
 
 namespace Wpf.Shell.ViewModels.Toasts
 {
-    /// <summary>
-    /// Owns the visible toast collection, the overflow queue, and all timing
-    /// behavior (expiration, pause/resume on hover). A single dispatcher timer
-    /// drives the whole subsystem; per-toast timers are deliberately avoided.
-    /// </summary>
-    /// <remarks>
-    /// Threading: this class is UI-thread-only. <see cref="ToastService"/>
-    /// marshals incoming requests before invoking <see cref="Enqueue"/>.
-    /// </remarks>
     internal sealed partial class ToastHostViewModel : ViewModelBase
     {
         private const int VisibleCap = 3;
@@ -37,16 +28,8 @@ namespace Wpf.Shell.ViewModels.Toasts
             _timer.Tick += OnTick;
         }
 
-        /// <summary>
-        /// Toasts currently rendered in the host (newest at index 0). Capped at
-        /// <see cref="VisibleCap"/>; further arrivals queue.
-        /// </summary>
         public ObservableCollection<ToastViewModel> VisibleToasts { get; } = new();
 
-        /// <summary>
-        /// Adds a toast. If the visible cap is reached the toast is queued and
-        /// surfaces when an existing toast dismisses.
-        /// </summary>
         public void Enqueue(ToastViewModel toast, TimeSpan duration)
         {
             if (VisibleToasts.Count < VisibleCap)
@@ -59,12 +42,6 @@ namespace Wpf.Shell.ViewModels.Toasts
                 _scheduledDuration[toast] = duration;
             }
         }
-
-        // ===== Pause / resume =====
-        // Bound by the host view's MouseEnter / MouseLeave on the toast region.
-        // While paused, expirations don't fire; on resume, scheduled times are
-        // shifted forward by the pause duration so toasts retain their full
-        // remaining display time.
 
         [RelayCommand]
         private void Pause()
@@ -84,17 +61,11 @@ namespace Wpf.Shell.ViewModels.Toasts
             var pauseDuration = DateTime.UtcNow - _pauseStartedAt.Value;
             _pauseStartedAt = null;
 
-            // Extend every visible toast's expiration by how long we were paused.
-            // Sticky toasts have no entry in _expiresAt and are unaffected.
             foreach (var key in new List<ToastViewModel>(_expiresAt.Keys))
             {
                 _expiresAt[key] = _expiresAt[key] + pauseDuration;
             }
         }
-
-        // ===== Manual dismiss =====
-        // Bound by the X button on each toast view. The host owns the command;
-        // the toast itself stays pure data.
 
         [RelayCommand]
         private void DismissToast(ToastViewModel? toast)
@@ -106,12 +77,8 @@ namespace Wpf.Shell.ViewModels.Toasts
             DrainQueue();
         }
 
-        // ===== Internals =====
-
         private void Promote(ToastViewModel toast, TimeSpan duration)
         {
-            // Newest at index 0 — visual stacking is bottom-up from the corner,
-            // i.e. the newest toast renders nearest the corner.
             VisibleToasts.Insert(0, toast);
 
             if (!toast.IsSticky)
@@ -139,7 +106,7 @@ namespace Wpf.Shell.ViewModels.Toasts
                 var next = _queue.Dequeue();
                 var duration = _scheduledDuration.TryGetValue(next, out var d)
                     ? d
-                    : TimeSpan.FromSeconds(3.5);  // defensive fallback
+                    : TimeSpan.FromSeconds(3.5);
                 _scheduledDuration.Remove(next);
 
                 Promote(next, duration);
@@ -154,13 +121,11 @@ namespace Wpf.Shell.ViewModels.Toasts
 
         private void OnTick(object? sender, EventArgs e)
         {
-            // Paused: do nothing. Timer keeps ticking; resumes naturally.
             if (_pauseStartedAt is not null)
                 return;
 
             var now = DateTime.UtcNow;
 
-            // Snapshot to avoid mutating-while-iterating.
             List<ToastViewModel>? expired = null;
             foreach (var (toast, expiresAt) in _expiresAt)
             {

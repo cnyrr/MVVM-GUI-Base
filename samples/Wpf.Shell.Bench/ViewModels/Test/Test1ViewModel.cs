@@ -6,12 +6,6 @@ using Wpf.Shell.ViewModels;
 
 namespace Wpf.Shell.Bench.ViewModels.Test
 {
-    /// <summary>
-    /// Demonstrates <see cref="INavigationAware{TParameters}"/>. Counts every
-    /// arrival via <see cref="OnNavigatedToAsync"/> — including back/forward
-    /// returns. Transient lifetime: the counter resets if this VM's frame is
-    /// ever truncated.
-    /// </summary>
     public sealed partial class Test1ViewModel
         : ViewModelBase,
           INavigationAware<NoParameters>
@@ -23,7 +17,6 @@ namespace Wpf.Shell.Bench.ViewModels.Test
             _nav = nav;
         }
 
-        /// <summary>Number of times this VM has been navigated to.</summary>
         [ObservableProperty]
         private int _visitCount;
 

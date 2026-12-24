@@ -6,9 +6,6 @@ using Wpf.Shell.ViewModels;
 
 namespace Wpf.Shell.Bench.ViewModels.Test
 {
-    /// <summary>
-    /// Minimal root ViewModel. Exists to verify the navigation framework wires up end-to-end.
-    /// </summary>
     public sealed partial class TestRootViewModel : ViewModelBase, IRootViewModel
     {
         public string TabLabel => "Navigation Tests";

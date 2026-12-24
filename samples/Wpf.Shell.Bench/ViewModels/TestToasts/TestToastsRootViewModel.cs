@@ -7,10 +7,6 @@ using Wpf.Shell.ViewModels;
 
 namespace Wpf.Shell.Bench.ViewModels.TestToasts
 {
-    /// <summary>
-    /// Test harness for the toast subsystem. Exposes one button per severity, plus
-    /// a "fire N at once" control to exercise the host's queue and cap behavior.
-    /// </summary>
     public sealed partial class TestToastsRootViewModel : ViewModelBase, IRootViewModel
     {
         public string TabLabel => "Toast Tests";
@@ -22,10 +18,6 @@ namespace Wpf.Shell.Bench.ViewModels.TestToasts
             _toast = toast;
         }
 
-        /// <summary>
-        /// How many toasts a "Fire N" press will queue at once. Defaults to a value
-        /// above the visible cap so queue behavior is exercised by default.
-        /// </summary>
         [ObservableProperty]
         private int _fireCount = 5;
 

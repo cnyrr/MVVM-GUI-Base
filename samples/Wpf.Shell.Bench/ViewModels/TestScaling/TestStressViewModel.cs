@@ -5,15 +5,6 @@ using Wpf.Shell.ViewModels;
 
 namespace Wpf.Shell.Bench.ViewModels.TestScaling
 {
-    /// <summary>
-    /// A page (transient detail VM, not a tab root) that pushes the layout, theming, and scaling
-    /// paths under load: a dense reflowing cell grid, a data table with ellipsizing and wrapping
-    /// columns, an unbreakable string in three handling modes, and enough vertical content to
-    /// exercise scrolling. Navigated to from the scale-test root; pushed onto the active tab's
-    /// history, so it carries its own Back command.
-    ///
-    /// Content is generated once in the constructor.
-    /// </summary>
     public sealed partial class TestStressViewModel : ViewModelBase
     {
         private readonly INavigationFacade _nav;
@@ -26,20 +17,13 @@ namespace Wpf.Shell.Bench.ViewModels.TestScaling
             Rows = BuildRows(40);
         }
 
-        /// <summary>Many small items for the reflowing density grid.</summary>
         public IReadOnlyList<int> Cells { get; }
 
-        /// <summary>Rows for the data table. One row carries a deliberately over-long name.</summary>
         public IReadOnlyList<StressRow> Rows { get; }
 
-        /// <summary>
-        /// A long token with no whitespace or hyphen break opportunities. Forces the text engine
-        /// into emergency character-wrap / overflow / trim depending on the consuming TextBlock.
-        /// </summary>
         public string UnbreakableToken =>
             "https://example.invalid/extremely/long/path/segment?token=abcdefghijklmnopqrstuvwxyz0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
-        /// <summary>A long wrapping paragraph for the constrained reading column.</summary>
         public string LongParagraph =>
             "This block uses TextWrapping and a max content width so its line length stays readable " +
             "no matter how wide the window gets. On an ultrawide screen it should cap out and centre " +
@@ -73,6 +57,5 @@ namespace Wpf.Shell.Bench.ViewModels.TestScaling
         }
     }
 
-    /// <summary>One row in the stress-test data table. Co-located with its VM per convention.</summary>
     public sealed record StressRow(int Id, string Name, string Status, string Detail);
 }

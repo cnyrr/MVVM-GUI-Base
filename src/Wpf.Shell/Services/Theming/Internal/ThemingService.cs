@@ -4,17 +4,8 @@ using Wpf.Shell.Services.Theming.Contracts;
 
 namespace Wpf.Shell.Services.Theming.Internal
 {
-    /// <summary>
-    /// Default <see cref="ITheming"/> implementation. Manages a single "theme slot"
-    /// in <see cref="Application.Resources"/>'s merged dictionaries — replacing it
-    /// on each <see cref="Apply"/> call. Tokens.xaml and component dictionaries are
-    /// untouched; only the theme dictionary is swapped.
-    /// </summary>
     internal sealed class ThemingService : ITheming
     {
-        // Source URIs must match the actual file locations under Themes/.
-        // Pack URIs are used so the dictionaries resolve identically whether the
-        // app is running loose or as a single packaged executable.
         private static readonly Uri LightUri =
             new("pack://application:,,,/Wpf.Shell;component/Themes/Light.xaml");
 
@@ -45,7 +36,7 @@ namespace Wpf.Shell.Services.Theming.Internal
                 if (index >= 0)
                     merged[index] = next;
                 else
-                    merged.Add(next);  // active reference lost — append defensively
+                    merged.Add(next);
             }
             else
             {
