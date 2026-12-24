@@ -18,18 +18,16 @@
 
         Merge order:
           1. Sizing    — theme-independent dimensional tokens.
-          2. Tokens    — theme-token KEY declarations (Light values as baseline,
-                         so the designer is never magenta).
+          2. Light     — baseline theme colors, so the designer always has values.
           3. Components— control styles; reference 1 and 2 via DynamicResource.
           4. Templates — framework VM ↔ View mappings.
 
         The active theme dictionary is NOT merged here. ITheming appends it to
         Application.Resources at runtime, where it lands after this dictionary
-        and therefore overrides the token baseline.
+        and therefore overrides the Light baseline.
     -->
     <ResourceDictionary.MergedDictionaries>
         <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Themes/Sizing.xaml" />
-        <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Themes/Tokens.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Themes/Light.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Themes/Components/Buttons.xaml" />
         <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Themes/Components/Toasts.xaml" />
