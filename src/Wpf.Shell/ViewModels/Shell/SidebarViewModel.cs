@@ -9,10 +9,11 @@ namespace Wpf.Shell.ViewModels.Shell
     {
         private readonly INavigationFacade _nav;
 
-        public SidebarViewModel(INavigationFacade nav, ILogger<SidebarViewModel> logger)
+        public SidebarViewModel(INavigationFacade nav, ShellOptions options, ILogger<SidebarViewModel> logger)
             : base(logger)
         {
             _nav = nav;
+            Title = options.Title;
 
             var items = new List<TabItemViewModel>();
             foreach (var root in _nav.Tabs)
@@ -23,6 +24,8 @@ namespace Wpf.Shell.ViewModels.Shell
 
             UpdateActive();
         }
+
+        public string Title { get; }
 
         public IReadOnlyList<TabItemViewModel> Tabs { get; }
 

@@ -2,7 +2,7 @@
 
 namespace Wpf.Shell.Services
 {
-    public interface IViewModelFactory
+    internal interface IViewModelFactory
     {
         TViewModel Create<TViewModel>() where TViewModel : ObservableObject;
     }

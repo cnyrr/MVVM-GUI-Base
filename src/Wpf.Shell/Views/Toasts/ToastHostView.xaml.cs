@@ -2,7 +2,7 @@
 
 namespace Wpf.Shell.Views.Toasts
 {
-    public partial class ToastHostView : UserControl
+    internal partial class ToastHostView : UserControl
     {
         public ToastHostView()
         {

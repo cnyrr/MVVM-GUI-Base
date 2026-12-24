@@ -2,7 +2,7 @@
 
 namespace Wpf.Shell.Views.Shell
 {
-    public partial class SidebarView : UserControl
+    internal partial class SidebarView : UserControl
     {
         public SidebarView()
         {

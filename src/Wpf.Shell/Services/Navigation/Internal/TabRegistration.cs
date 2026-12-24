@@ -2,7 +2,7 @@
 {
     /// <summary>
     /// Metadata seed for a single tab. One <see cref="TabRegistration"/> per
-    /// <c>ShellBuilder.AddTab&lt;TRoot&gt;()</c> call.
+    /// <c>ShellBuilder.AddTab&lt;TRoot, TView&gt;()</c> call.
     ///
     /// The builder owns the list and passes it to
     /// <see cref="INavigationService.InitializeTabs"/> directly. It is never registered in the DI

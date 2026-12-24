@@ -10,16 +10,15 @@
                 <!--
                     Merge order matters.
 
-                    1. Framework entry dictionary — sizing, colors, component
-                       styles, and framework VM ↔ View mappings. Must be first
-                       so app-level keys below can override framework defaults.
-                    2. Bench's own VM ↔ View mappings.
+                    Framework entry dictionary. The shell loads this itself at
+                    runtime; it is merged here only so the XAML designer can
+                    resolve framework keys. Must stay first so app-level keys
+                    added below can override framework defaults.
 
-                    The active theme dictionary is appended at runtime by
-                    ITheming, landing after both and overriding color values.
+                    VM ↔ View mappings are declared in App.xaml.cs through
+                    AddTab and AddPage.
                 -->
                 <ResourceDictionary Source="pack://application:,,,/Wpf.Shell;component/Wpf.Shell.xaml" />
-                <ResourceDictionary Source="Resources/DataTemplates.xaml" />
 
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>

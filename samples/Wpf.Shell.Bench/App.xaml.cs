@@ -1,9 +1,11 @@
-﻿using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
+﻿using Microsoft.Extensions.Hosting;
 using System.Windows;
 using Wpf.Shell.Bench.ViewModels.Test;
 using Wpf.Shell.Bench.ViewModels.TestScaling;
 using Wpf.Shell.Bench.ViewModels.TestToasts;
+using Wpf.Shell.Bench.Views.Test;
+using Wpf.Shell.Bench.Views.TestScaling;
+using Wpf.Shell.Bench.Views.TestToasts;
 
 namespace Wpf.Shell.Bench
 {
@@ -17,14 +19,14 @@ namespace Wpf.Shell.Bench
 
             var hostBuilder = Host.CreateApplicationBuilder(e.Args);
 
-            hostBuilder.Services.AddTransient<Test1ViewModel>();
-            hostBuilder.Services.AddTransient<Test2ViewModel>();
-            hostBuilder.Services.AddTransient<TestStressViewModel>();
-
             _app = new ShellBuilder(hostBuilder)
-                .AddTab<TestRootViewModel>()
-                .AddTab<TestToastsRootViewModel>()
-                .AddTab<TestScalingRootViewModel>()
+                .WithTitle("GUI Base")
+                .AddTab<TestRootViewModel, TestRootView>()
+                .AddTab<TestToastsRootViewModel, TestToastsRootView>()
+                .AddTab<TestScalingRootViewModel, TestScalingRootView>()
+                .AddPage<Test1ViewModel, Test1View>()
+                .AddPage<Test2ViewModel, Test2View>()
+                .AddPage<TestStressViewModel, TestStressView>()
                 .WithInitialTab<TestRootViewModel>()
                 .WithMainWindow<MainWindow>()
                 .Build();

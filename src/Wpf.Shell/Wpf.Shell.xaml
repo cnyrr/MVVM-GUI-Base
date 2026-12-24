@@ -8,10 +8,12 @@
     <!--
         Framework entry dictionary. The single resource seam consumers merge.
 
-        Consumers merge exactly this one URI:
+        The shell merges this into Application.Resources at startup, ahead of the
+        app's own dictionaries, so app-level keys override framework defaults.
+
+        An app may also merge it in App.xaml, FIRST, so the XAML designer can
+        resolve framework keys. The shell then does not merge it again:
             pack://application:,,,/Wpf.Shell;component/Wpf.Shell.xaml
-        and must merge it FIRST, before their own dictionaries, so app-level
-        keys override framework defaults.
 
         The internal composition below is framework-owned and may change without
         notice — consumers must not reference these files directly.
